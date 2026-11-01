@@ -42,6 +42,10 @@
  *   2. 微信内置浏览器（以及企业微信）会拦 QQ 域名，点了大概率是"已停止访问"。
  *      检测到微信环境时，那一行改成"复制群号"，并说清原因，不让读者白点。
  *   3. 顶栏下拉是快捷键，真正把话说全的兜底文案在页面底部那块卡片上。
+ *
+ * 微信内不渲染导流（IN_WX 分支）：《微信外部链接内容管理规范》限制站外社交账号
+ * 引流，微信内置浏览器里不展示 QQ 群与个人微信入口，只放一条「用浏览器打开」的
+ * 引导，让完整版页面承载这些入口。目录里的「加 QQ 群」锚点链接一并隐藏。
  */
 
 (function () {
@@ -180,7 +184,12 @@
       '.qq-wxcard img{width:160px;height:160px;flex:0 0 auto;border-radius:8px;box-shadow:0 0 0 1px var(--line)}',
       '.qq-wxcard .qq-main{align-self:center}',
       '@media(max-width:560px){.qq-wxcard img{width:124px;height:124px}}',
-      '@media(max-width:560px){.qq-card{flex-direction:column;gap:11px;padding:15px 16px}.qq-ic{width:38px;height:38px}}'
+      '@media(max-width:560px){.qq-card{flex-direction:column;gap:11px;padding:15px 16px}.qq-ic{width:38px;height:38px}}',
+      // ---- 微信内的「浏览器打开」引导条（微信内不渲染导流，只有它）----
+      '.qq-wxhint{border:1px dashed var(--line);border-radius:12px;background:var(--paper2);',
+      'padding:15px 16px;margin:26px 0 0;text-align:center}',
+      '.qq-wxhint .wxh-lead{margin:0 0 6px;font-size:14px;font-weight:700;color:var(--teal)}',
+      '.qq-wxhint .wxh-sub{margin:0;font-size:12.5px;line-height:1.7;color:var(--ink2)}'
     ].join('');
     var st = document.createElement('style');
     st.id = 'qq-style';
@@ -425,10 +434,41 @@
     col.insertBefore(wrap, gh || themeBtn);
   }
 
+  /* ---------------------------------------------------------- 微信内引导 */
+
+  /* 微信内唯一的渲染物：一张「用浏览器打开」引导条。
+     不出现群号、二维码和任何跳转链接 —— 站外导流只存在于完整版页面。 */
+  function buildWxBrowserHint() {
+    injectStyle();
+    var slot = document.querySelector(SLOT);
+    if (slot) {
+      var hint = document.createElement('aside');
+      hint.className = 'qq-wxhint';
+      hint.setAttribute('aria-label', '用浏览器打开查看完整版');
+      hint.setAttribute('data-anno-skip', '');
+      var lead = document.createElement('p');
+      lead.className = 'wxh-lead';
+      lead.textContent = '这篇内容在微信里是简化版';
+      var sub = document.createElement('p');
+      sub.className = 'wxh-sub';
+      sub.textContent = '点击右上角「···」，选择「在浏览器打开」，即可查看完整的数据附录与读者交流入口。';
+      hint.appendChild(lead);
+      hint.appendChild(sub);
+      slot.appendChild(hint);
+    }
+    // 目录里指向 #qq-entry 的「加 QQ 群」锚点，微信内没有对应内容，隐藏
+    var solo = document.querySelector('a[href="#qq-entry"]');
+    if (solo) solo.style.display = 'none';
+  }
+
   /* ---------------------------------------------------------- 启动 */
 
   function init() {
     if (!document.body) return;
+    if (IN_WX) {
+      buildWxBrowserHint();
+      return;
+    }
     injectStyle();
     var slot = document.querySelector(SLOT);
     if (slot) buildCard(slot);
