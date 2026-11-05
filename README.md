@@ -171,4 +171,4 @@ QQ 群 **1130141971**（去 QQ 里搜群号）· 作者微信在页面顶栏「�
 
 ---
 
-整理与增补：[@strangeyu911-tech](https://github.com/strangeyu911-tech) · Strange Leo &lt;strangeyu911@gmail.com&gt;
+整理与增补：[@strangeyu911-tech](https://github.com/strangeyu911-tech) · Strange &lt;strangeyu911@gmail.com&gt;
